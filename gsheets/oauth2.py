@@ -76,19 +76,15 @@ class Scopes:
         - https://developers.google.com/workspace/guides/configure-oauth-consent
     """
 
-    read = r = (
-        'https://www.googleapis.com/auth/spreadsheets.readonly',
-        'https://www.googleapis.com/auth/drive.readonly',
-    )
+    default = SCOPES
 
-    write = rw = (
-        'https://www.googleapis.com/auth/spreadsheets',
-        'https://www.googleapis.com/auth/drive',
-    )
+    read = r = ('https://www.googleapis.com/auth/spreadsheets.readonly',
+                'https://www.googleapis.com/auth/drive.readonly')
+
+    write = rw = ('https://www.googleapis.com/auth/spreadsheets',
+                  'https://www.googleapis.com/auth/drive')
 
     _keywords = {'read', 'r', 'write', 'rw'}
-
-    default = SCOPES
 
     @classmethod
     def get(cls, scope=None):
