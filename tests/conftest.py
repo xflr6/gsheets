@@ -1,4 +1,3 @@
-import oauth2client
 import pytest
 
 FILES = {'files': [{'id': 'spam', 'name': 'Spam'}]}
@@ -31,11 +30,16 @@ def pandas(mocker):
 
 @pytest.fixture
 def oauth2(mocker):
-    module = mocker.create_autospec(oauth2client, name='oauth2client')
-    mocker.patch.multiple('gsheets.oauth2', file=module.file,
-                          client=module.client, tools=module.tools)
+    import oauth2client
+    import oauth2client.client
+    import oauth2client.file
+    import oauth2client.tools
 
-    yield module
+    mocker.patch.multiple(oauth2client, autospec=True,
+                          client=mocker.DEFAULT,
+                          file=mocker.DEFAULT,
+                          tools=mocker.DEFAULT)
+    yield oauth2client
 
 
 @pytest.fixture
