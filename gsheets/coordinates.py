@@ -7,8 +7,7 @@ import textwrap
 __all__ = ['Coordinates']
 
 
-def base26int(s: str,
-              *, _start: int = 1 - ord('A')) -> int:
+def base26int(s: str, /) -> int:
     """Return string ``s`` as ``int`` in bijective base26 notation.
 
     >>> base26int('A'), base26int('ZZZ')
@@ -17,12 +16,11 @@ def base26int(s: str,
     >>> base26int('SPAM')
     344799
     """
-    return sum((_start + ord(c)) * 26**i
-               for i, c in enumerate(reversed(s)))
+    start = 1 - ord('A')
+    return sum((start + ord(c)) * 26**i for i, c in enumerate(reversed(s)))
 
 
-def base26(x: int,
-           *, _alphabet=string.ascii_uppercase) -> str:
+def base26(x: int, /) -> str:
     """Return positive ``int`` ``x`` as string in bijective base26 notation.
 
     >>> base26(1), base26(18278)
@@ -37,10 +35,12 @@ def base26(x: int,
     >>> base26(256)
     'IV'
     """
+    alphabet = string.ascii_uppercase
+
     def iter_digits(x):
         while x:
             (x, digit) = divmod(x - 1, 26)
-            yield _alphabet[digit]
+            yield alphabet[digit]
 
     digits = list(iter_digits(x))
     return ''.join(reversed(digits))
