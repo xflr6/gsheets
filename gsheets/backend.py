@@ -103,6 +103,6 @@ def quote(worksheet_name: str) -> str:
     "'DKC3'"
     """
     if IS_ALPHANUMERIC_A1(worksheet_name):
-        # https://developers.google.com/sheets/api/guides/concepts#expandable-1
+        # https://developers.google.com/workspace/sheets/api/guides/concepts#a1-notation
         return f"'{worksheet_name}'"
     return worksheet_name

@@ -28,8 +28,10 @@ def get_credentials(scopes=None, secrets=None, storage=None, *,
         storage: location of storage file (default: ``%r``)
         no_webserver: url/code prompt instead of webbrowser based auth
 
-    see https://developers.google.com/sheets/quickstart/python
-    see https://developers.google.com/api-client-library/python/guide/aaa_client_secrets
+    References:
+       - https://developers.google.com/workspace/sheets/api/quickstart/python
+       - https://googleapis.github.io/google-api-python-client/docs/oauth-installed.html
+       - https://googleapis.github.io/google-api-python-client/docs/client-secrets.html
     """
     scopes = Scopes.get(scopes)
 
@@ -54,8 +56,6 @@ def get_credentials(scopes=None, secrets=None, storage=None, *,
 class Scopes:
     """URLs for read or read/write access to Google sheets and drive.
 
-    see https://developers.google.com/sheets/guides/authorizing
-
     >>> Scopes.get('read')  # doctest: +NORMALIZE_WHITESPACE
     ('https://www.googleapis.com/auth/spreadsheets.readonly',
      'https://www.googleapis.com/auth/drive.readonly')
@@ -71,6 +71,9 @@ class Scopes:
     ('spam', 'eggs')
 
     >>> assert Scopes.get() == Scopes.get('read')
+
+    References:
+        - https://developers.google.com/workspace/guides/configure-oauth-consent
     """
 
     read = r = (

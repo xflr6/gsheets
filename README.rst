@@ -160,10 +160,10 @@ License
 This package is distributed under the `MIT license`_.
 
 
-.. _Google Sheets API: https://developers.google.com/sheets/
+.. _Google Sheets API: https://developers.google.com/workspace/sheets
 .. _Google Sheets: https://sheets.google.com
 .. _Google Drive: https://drive.google.com
-.. _Turn on the API: https://developers.google.com/sheets/quickstart/python#step_1_turn_on_the_api_name
+.. _Turn on the API: https://developers.google.com/workspace/sheets/api/quickstart/python#enable_the_api
 
 .. _pip: https://pip.readthedocs.io
 .. _google-api-python-client: https://pypi.org/project/google-api-python-client/

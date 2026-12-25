@@ -141,7 +141,8 @@ class SpreadSheet:
     def values(self, a1_notation):
         """
 
-        see https://developers.google.com/sheets/guides/concepts#a1_notation
+        References:
+            - https://developers.google.com/workspace/sheets/api/guides/concepts#a1-notation
         """
 
     @property
@@ -153,7 +154,8 @@ class SpreadSheet:
     def id(self) -> str:
         """Unique alphanumeric id of the spreadsheet (``str``).
 
-        see https://developers.google.com/sheets/guides/concepts#spreadsheet_id
+        References:
+            - https://developers.google.com/workspace/sheets/api/guides/concepts#spreadsheet-id
         """
         return self._id
 
@@ -331,7 +333,8 @@ class WorkSheet:
     def id(self) -> str:
         """Stable numeric worksheet id (``int``), unique within its spreadsheet.
 
-        see https://developers.google.com/sheets/guides/concepts#sheet_id
+        References:
+            - https://developers.google.com/workspace/sheets/api/guides/concepts#sheet-id
         """
         return self._id
 
