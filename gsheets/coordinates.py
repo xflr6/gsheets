@@ -1,5 +1,6 @@
 """Return cell values and slices from sheet coordinate strings."""
 
+from collections.abc import Iterator
 import re
 import string
 import textwrap
@@ -21,10 +22,23 @@ def base26int(s: str, /) -> int:
 
     >>> base26int('IV')
     256
+
+    >>> base26int('SPaM')
+    Traceback (most recent call last):
+        ...
+    ValueError: invalid base26 character 'a' in 'SPaM'
     """
-    start = 1 - ord('A')
-    values = map(ord, reversed(s))
-    return sum(26**i * (start + v) for i, v in enumerate(values))
+    origin = 1 - ord('A')
+
+    def iter_digits(s: str, /) -> Iterator[int]:
+        factor = 1
+        for c in reversed(s):
+            if not 1 <= (value := origin + ord(c)) <= 26:
+                raise ValueError(f'invalid base26 character {c!r} in {s!r}')
+            yield value * factor
+            factor *= 26
+
+    return sum(iter_digits(s))
 
 
 def base26str(x: int, /) -> str:
@@ -41,10 +55,17 @@ def base26str(x: int, /) -> str:
 
     >>> base26str(256)
     'IV'
+
+    >>> base26str(-1)
+    Traceback (most recent call last):
+        ...
+    ValueError: invalid base26 integer -1 (must be positive)
     """
+    if x < 0:
+        raise ValueError(f'invalid base26 integer {x!r} (must be positive)')
     alphabet = string.ascii_uppercase
 
-    def iter_digits(x):
+    def iter_digits(x: int, /) -> Iterator[str]:
         while x:
             (x, digit) = divmod(x - 1, 26)
             yield alphabet[digit]
@@ -79,12 +100,12 @@ class Coordinates:
 
     >>> Cells()[0]
     Traceback (most recent call last):
-    ...
+        ...
     TypeError: ...
 
     >>> Cells()[0:1]
     Traceback (most recent call last):
-    ...
+        ...
     TypeError: ...
     """
 
@@ -215,7 +236,7 @@ class Slice(Coordinates):
 
     >>> Cells()['A1':'B3':2]
     Traceback (most recent call last):
-    ...
+        ...
     NotImplementedError: no slice step support
     """
 
