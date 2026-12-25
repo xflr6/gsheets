@@ -8,31 +8,38 @@ __all__ = ['Coordinates']
 
 
 def base26int(s: str, /) -> int:
-    """Return string ``s`` as ``int`` in bijective base26 notation.
+    """Return string ``s`` as integer in bijective base26 notation.
 
     >>> base26int('A'), base26int('ZZZ')
     (1, 18278)
 
-    >>> base26int('SPAM')
+    >>> [base26int(i) for i in ['', 'A', 'B', 'Z', 'AA', 'AB', 'ZZ', 'AAA', 'AAB']]
+    [0, 1, 2, 26, 27, 28, 702, 703, 704]
+
+    >>> base26int('SPAM')  # 19 * 26**3 + 16 * 26**2 + 1 * 26**1 + 13 * 26**0
     344799
+
+    >>> base26int('IV')
+    256
     """
     start = 1 - ord('A')
-    return sum((start + ord(c)) * 26**i for i, c in enumerate(reversed(s)))
+    values = map(ord, reversed(s))
+    return sum(26**i * (start + v) for i, v in enumerate(values))
 
 
-def base26(x: int, /) -> str:
-    """Return positive ``int`` ``x`` as string in bijective base26 notation.
+def base26str(x: int, /) -> str:
+    """Return positive integer ``x`` as string in bijective base26 notation.
 
-    >>> base26(1), base26(18278)
+    >>> base26str(1), base26str(18_278)
     ('A', 'ZZZ')
 
-    >>> [base26(i) for i in [0, 1, 2, 26, 27, 28, 702, 703, 704]]
+    >>> [base26str(i) for i in [0, 1, 2, 26, 27, 28, 702, 703, 704]]
     ['', 'A', 'B', 'Z', 'AA', 'AB', 'ZZ', 'AAA', 'AAB']
 
-    >>> base26(344799)  # 19 * 26**3 + 16 * 26**2 + 1 * 26**1 + 13 * 26**0
+    >>> base26str(344_799)
     'SPAM'
 
-    >>> base26(256)
+    >>> base26str(256)
     'IV'
     """
     alphabet = string.ascii_uppercase
@@ -119,7 +126,7 @@ class Coordinates:
             raise ValueError(coord) from None
 
     @staticmethod
-    def _cint(col, *, _map={base26(i): i - 1 for i in range(1, 257)}):
+    def _cint(col, *, _map={base26str(i): i - 1 for i in range(1, 257)}):
         """Return zero-based column index from bijective base26 string.
 
         >>> Coordinates._cint('Ab')
