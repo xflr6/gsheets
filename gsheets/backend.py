@@ -72,7 +72,7 @@ def spreadsheet(service, id):
         response = request.execute()
     except apiclient.errors.HttpError as e:
         if e.resp.status == 404:
-            raise KeyError(id)
+            raise KeyError(id) from None
         else:  # pragma: no cover
             raise
     return response
