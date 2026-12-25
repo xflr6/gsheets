@@ -2,6 +2,7 @@
 
 import re
 import string
+import textwrap
 
 __all__ = ['Coordinates']
 
@@ -80,17 +81,25 @@ class Coordinates:
     TypeError: ...
     """
 
-    _regex = re.compile(r'(?i)'
-                        r'\s*(?:'
-                        r'(?:(?P<xcol>[A-Z])(?P<xrow>[1-9][0-9]*))'
-                        r'|'
-                        r'(?P<col>[A-Z])'
-                        r'|'
-                        r'(?P<row>[1-9][0-9]*)'
-                        r')\s*$')
+    _pattern = re.compile(textwrap.dedent(
+        r'''
+        (?ix)  # re.IGNORECASE | re.VERBOSE
+        \s*
+        (?:
+          (?:
+            (?P<xcol>[A-Z])
+            (?P<xrow>[1-9][0-9]*)
+          )
+          |
+          (?P<col>[A-Z])
+          |
+          (?P<row>[1-9][0-9]*)
+        )
+        \s*
+        ''').strip())
 
     @staticmethod
-    def _parse(coord, *, _match=_regex.match):
+    def _parse(coord, *, _fullmatch=_pattern.fullmatch):
         """Return match groups from single sheet coordinate.
 
         >>> Coordinates._parse('A1')
@@ -105,7 +114,7 @@ class Coordinates:
         ValueError: spam
         """
         try:
-            return _match(coord).groups()
+            return _fullmatch(coord).groups()
         except AttributeError:
             raise ValueError(coord) from None
 
