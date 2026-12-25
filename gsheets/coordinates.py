@@ -38,11 +38,11 @@ def base26(x: int,
     """
     def iter_digits(x):
         while x:
-            x, digit = divmod(x - 1, 26)
+            (x, digit) = divmod(x - 1, 26)
             yield _alphabet[digit]
 
     digits = list(iter_digits(x))
-    return ''.join(digits[::-1])
+    return ''.join(reversed(digits))
 
 
 class Cells:

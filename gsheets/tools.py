@@ -71,20 +71,20 @@ class list_view:  # noqa: N801
         return self._items[index]
 
 
-def group_dict(items, keyfunc):
-    """Return a list defaultdict with ``items`` grouped by ``keyfunc``.
+def group_dict(items, /, key_func):
+    """Return a defaultdict(list) with ``items`` grouped by ``keyfunc``.
 
     >>> sorted(group_dict('eggs', lambda x: x).items())
     [('e', ['e']), ('g', ['g', 'g']), ('s', ['s'])]
     """
     result = collections.defaultdict(list)
     for i in items:
-        key = keyfunc(i)
+        key = key_func(i)
         result[key].append(i)
     return result
 
 
-def eval_source(source):
+def eval_source(source: str, /):
     """Return ``eval(source)`` with ``source`` attached as attribute.
 
     >>> eval_source("lambda: 'spam'")()
@@ -98,8 +98,8 @@ def eval_source(source):
     return result
 
 
-def uniqued(iterable):
-    """Return unique list of ``iterable`` items preserving order.
+def uniqued(iterable, /):
+    """Return the list of unique items from ``iterable`` preserving order.
 
     >>> uniqued('spameggs')
     ['s', 'p', 'a', 'm', 'e', 'g']

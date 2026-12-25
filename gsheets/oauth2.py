@@ -39,13 +39,10 @@ def get_credentials(scopes=None, secrets=None, storage=None, *,
         secrets = SECRETS
     if storage is None:
         storage = STORAGE
-
     (secrets, storage) = map(os.path.expanduser, (secrets, storage))
 
     store = oauth2client.file.Storage(storage)
-    creds = store.get()
-
-    if creds is None or creds.invalid:
+    if (creds := store.get()) is None or creds.invalid:
         flow = oauth2client.client.flow_from_clientsecrets(secrets, scopes)
         args = ['--noauth_local_webserver'] if no_webserver else []
         flags = oauth2client.tools.argparser.parse_args(args)

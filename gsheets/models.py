@@ -254,11 +254,8 @@ class WorkSheet:
     @classmethod
     def _from_response(cls, response, valuerange):
         prop = response['properties']
-        id = prop['sheetId']
-        title = prop['title']
-        index = prop['index']
         values = valuerange.get('values', [[]])
-        return cls(id, title, index, values)
+        return cls(prop['sheetId'], prop['title'], prop['index'], values)
 
     def __init__(self, id, title, index, values) -> None:
         self._id = id
@@ -322,7 +319,7 @@ class WorkSheet:
         """
         if column_major:
             return list(map(list, zip(*self._values)))
-        return [row[:] for row in self._values]
+        return [row.copy() for row in self._values]
 
     @property
     def spreadsheet(self):

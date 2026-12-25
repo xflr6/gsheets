@@ -72,13 +72,15 @@ class Sheets:
     @functools.cached_property
     def _sheets(self):
         """Google sheets API service endpoint (v4)."""
-        return backend.build_service('sheets', credentials=self._creds,
+        return backend.build_service('sheets',
+                                     credentials=self._creds,
                                      developerKey=self._developer_key)
 
     @functools.cached_property
     def _drive(self):
         """Google drive API service endpoint (v3)."""
-        return backend.build_service('drive', credentials=self._creds,
+        return backend.build_service('drive',
+                                     credentials=self._creds,
                                      developerKey=self._developer_key)
 
     def __len__(self) -> int:
@@ -95,7 +97,8 @@ class Sheets:
         Yields:
             new SpreadSheet spreadsheet instances
         """
-        return (self[id] for id, _ in backend.iterfiles(self._drive))
+        for id, _ in backend.iterfiles(self._drive):
+            yield self[id]
 
     def __contains__(self, id) -> bool:
         """Return if there is a spreadsheet with the given id.
@@ -109,8 +112,7 @@ class Sheets:
             backend.spreadsheet(self._sheets, id)
         except KeyError:
             return False
-        else:
-            return True
+        return True
 
     def __getitem__(self, id):
         """Fetch and return the spreadsheet with the given id.

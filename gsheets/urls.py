@@ -19,10 +19,9 @@ class SheetUrl:
         >>> SheetUrl.from_string('https://docs.google.com/spreadsheets/d/spam')
         <SheetUrl id='spam' gid=0>
         """
-        ma = cls._pattern.search(link)
-        if ma is None:
+        if (ma := cls._pattern.search(link)) is None:
             raise ValueError(link)
-        id = ma.group('id')
+        id = ma['id']
         return cls(id)
 
     def __init__(self, id, gid: int = 0) -> None:
