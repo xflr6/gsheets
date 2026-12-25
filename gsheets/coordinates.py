@@ -134,7 +134,7 @@ class Coordinates:
     def from_string(cls, coord):
         if isinstance(coord, slice):
             return Slice.from_slice(coord)
-        xcol, xrow, col, row = cls._parse(coord)
+        (xcol, xrow, col, row) = cls._parse(coord)
         if xcol is not None:
             return Cell(cls._cint(xcol), cls._rint(xrow))
         elif col is not None:
@@ -211,14 +211,14 @@ class Slice(Coordinates):
         elif coord.start is not None and coord.stop is not None:
             return DoubleSlice.from_slice(coord)
         elif coord.start is not None:
-            xcol, xrow, col, row = cls._parse(coord.start)
+            (xcol, xrow, col, row) = cls._parse(coord.start)
             if xcol is not None:
                 return StartCell(cls._cint(xcol), cls._rint(xrow))
             elif col is not None:
                 return StartCol(cls._cint(col))
             return StartRow(cls._rint(row))
         elif coord.stop is not None:
-            xcol, xrow, col, row = cls._parse(coord.stop)
+            (xcol, xrow, col, row) = cls._parse(coord.stop)
             if xcol is not None:
                 return StopCell(cls._cint(xcol) + 1, cls._rint(xrow) + 1)
             elif col is not None:
@@ -304,12 +304,12 @@ class DoubleSlice(Slice):
 
     @classmethod
     def from_slice(cls, coord):
-        sxcol, sxrow, scol, srow = cls._parse(coord.start)
-        xcol, xrow, col, row = cls._parse(coord.stop)
+        (sxcol, sxrow, scol, srow) = cls._parse(coord.start)
+        (xcol, xrow, col, row) = cls._parse(coord.stop)
         if sxcol is not None:
             if xcol is not None:
-                sxcol, sxrow = cls._cint(sxcol), cls._rint(sxrow)
-                xcol, xrow = cls._cint(xcol), cls._rint(xrow)
+                (sxcol, sxrow) = cls._cint(sxcol), cls._rint(sxrow)
+                (xcol, xrow) = cls._cint(xcol), cls._rint(xrow)
                 if (sxcol, sxrow) == (xcol, xrow) or sxrow == xrow:
                     return StartCellStopCol(sxcol, sxrow, xcol + 1)
                 elif sxcol == xcol:
@@ -318,13 +318,13 @@ class DoubleSlice(Slice):
                     return Empty()
                 return StartCellStopCell(sxcol, sxrow, xcol + 1, xrow + 1)
             elif col is not None:
-                sxcol, sxrow, col = cls._cint(sxcol), cls._rint(sxrow), cls._cint(col)
+                (sxcol, sxrow, col) = cls._cint(sxcol), cls._rint(sxrow), cls._cint(col)
                 if sxcol == col:
                     return StartCellStopRow(sxcol, sxrow, None)
                 elif sxcol > col:
                     return Empty()
                 return StartCellStopCol(sxcol, sxrow, col + 1)
-            sxcol, sxrow, row = cls._cint(sxcol), cls._rint(sxrow), cls._rint(row)
+            (sxcol, sxrow, row) = cls._cint(sxcol), cls._rint(sxrow), cls._rint(row)
             if sxrow == row:
                 return StartCellStopCol(sxcol, sxrow, None)
             elif sxrow > row:
@@ -332,27 +332,27 @@ class DoubleSlice(Slice):
             return StartCellStopRow(sxcol, sxrow, row + 1)
         elif xcol is not None:
             if scol is not None:
-                scol, xcol, xrow = cls._cint(scol), cls._cint(xcol), cls._rint(xrow)
+                (scol, xcol, xrow) = cls._cint(scol), cls._cint(xcol), cls._rint(xrow)
                 if scol == xcol:
                     return StartRowStopCell(None, xcol, xrow + 1)
                 elif scol > xcol:
                     return Empty()
                 return StartColStopCell(scol, xcol + 1, xrow)
-            srow, xcol, xrow = cls._rint(srow), cls._cint(xcol), cls._rint(xrow)
+            (srow, xcol, xrow) = cls._rint(srow), cls._cint(xcol), cls._rint(xrow)
             if srow == xrow:
                 return StartColStopCell(None, xcol + 1, xrow)
             elif srow > xrow:
                 return Empty()
             return StartRowStopCell(srow, xcol, xrow + 1)
         elif scol is not None and col is not None:
-            scol, col = cls._cint(scol), cls._cint(col)
+            (scol, col) = cls._cint(scol), cls._cint(col)
             if scol == col:
                 return Col(scol)
             elif scol > col:
                 return Empty()
             return StartColStopCol(scol, col + 1)
         elif srow is not None and row is not None:
-            srow, row = cls._rint(srow), cls._rint(row)
+            (srow, row) = cls._rint(srow), cls._rint(row)
             if srow == row:
                 return Row(srow)
             elif srow > row:

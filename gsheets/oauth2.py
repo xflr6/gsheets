@@ -36,7 +36,7 @@ def get_credentials(scopes=None, secrets=None, storage=None, *,
     if storage is None:
         storage = STORAGE
 
-    secrets, storage = map(os.path.expanduser, (secrets, storage))
+    (secrets, storage) = map(os.path.expanduser, (secrets, storage))
 
     store = file.Storage(storage)
     creds = store.get()
