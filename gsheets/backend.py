@@ -22,7 +22,7 @@ IS_ALPHANUMERIC_A1 = re.compile(r'[a-zA-Z]{1,3}'  # last column 'ZZZ' (18_278)
                                 r'\d{1,}').fullmatch
 
 
-def build_service(name=None, **kwargs):
+def build_service(name: str | None = None, **kwargs):
     """Return a service endpoint for interacting with a Google API."""
     if name is not None:
         for kw, value in SERVICES[name].items():
@@ -41,9 +41,9 @@ def build_service(name=None, **kwargs):
 
 
 def iterfiles(service, *,
-              name=None,
-              mimeType=SHEET,  # noqa: N803
-              order=FILEORDER) -> Iterator[tuple[str, str]]:
+              name: str | None = None,
+              mimeType: str | None = SHEET,  # noqa: N803
+              order: str = FILEORDER) -> Iterator[tuple[str, str]]:
     """Fetch and yield ``(id, name)`` pairs for Google drive files."""
     params = {'orderBy': order, 'pageToken': None}
     q = []
@@ -90,7 +90,7 @@ def values(service, id, ranges):
     return response['valueRanges']
 
 
-def quote(worksheet_name: str) -> str:
+def quote(worksheet_name: str, /) -> str:
     """Return ``worksheet_name``, single-quote if needed.
 
     >>> quote('spam')

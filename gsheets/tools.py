@@ -1,6 +1,7 @@
 """Generic re-useable helpers."""
 
 import collections
+from collections.abc import Hashable, Iterable
 
 __all__ = ['doctemplate',
            'list_view',
@@ -35,10 +36,10 @@ class list_view:  # noqa: N801
     def __init__(self, items):
         self._items = items
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return repr(self._items)
 
-    def __len__(self):
+    def __len__(self) -> int:
         """Return the list size.
 
         >>> len(list_view(['spam']))
@@ -54,7 +55,7 @@ class list_view:  # noqa: N801
         """
         return iter(self._items)
 
-    def __contains__(self, item):
+    def __contains__(self, item) -> bool:
         """List member check.
 
         >>> 'spam' in list_view(['spam'])
@@ -98,7 +99,7 @@ def eval_source(source: str, /):
     return result
 
 
-def uniqued(iterable, /):
+def uniqued(iterable: Iterable[Hashable], /):
     """Return the list of unique items from ``iterable`` preserving order.
 
     >>> uniqued('spameggs')

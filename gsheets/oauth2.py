@@ -1,5 +1,6 @@
 """Helpers for doing OAuth 2.0 authentification."""
 
+from collections.abc import Sequence
 import os
 
 import oauth2client.client
@@ -18,8 +19,10 @@ STORAGE = '~/storage.json'
 
 
 @doctemplate(SCOPES, SECRETS, STORAGE)
-def get_credentials(scopes=None, secrets=None, storage=None, *,
-                    no_webserver=False):
+def get_credentials(scopes: Sequence[str] | str | None = None,
+                    secrets: str | None = None,
+                    storage: str | None = None, *,
+                    no_webserver: bool = False):
     """Make OAuth 2.0 credentials for scopes from ``secrets`` and ``storage`` files.
 
     Args:
@@ -84,7 +87,7 @@ class Scopes:
     _keywords = {'read', 'r', 'write', 'rw'}
 
     @classmethod
-    def get(cls, scope=None):
+    def get(cls, scope: Sequence[str] | str | None = None) -> Sequence[str] | str:
         """Return default or predefined URLs from keyword, pass through ``scope``."""
         if scope is None:
             scope = cls.default

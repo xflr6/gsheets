@@ -1,6 +1,7 @@
 """Parse and generate Spreadsheet and worksheet URLs."""
 
 import re
+from typing import Self
 
 __all__ = ['SheetUrl']
 
@@ -13,7 +14,7 @@ class SheetUrl:
     _template = 'https://docs.google.com/spreadsheets/d/{id}/edit#gid={gid:d}'
 
     @classmethod
-    def from_string(cls, link):
+    def from_string(cls, link: str, /) -> Self:
         """Return a new SheetUrl instance from parsed URL string.
 
         >>> SheetUrl.from_string('https://docs.google.com/spreadsheets/d/spam')
@@ -24,7 +25,7 @@ class SheetUrl:
         id = ma['id']
         return cls(id)
 
-    def __init__(self, id, gid: int = 0) -> None:
+    def __init__(self, id: str, gid: int = 0) -> None:
         """
 
         >>> SheetUrl('spam').id
