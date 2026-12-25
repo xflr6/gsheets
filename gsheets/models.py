@@ -71,8 +71,10 @@ class SpreadSheet:
 
         Args:
             id (int): numeric id of the worksheet
+
         Returns:
             bool: ``True`` if such a worksheet is present else ``False``
+
         Raises:
             TypeError: if ``id`` is not an ``int``
         """
@@ -85,8 +87,10 @@ class SpreadSheet:
 
         Args:
             id: numeric id of the worksheet
+
         Returns:
             WorkSheet: contained worksheet object
+
         Raises:
             TypeError: if ``id`` is not an ``int``
             KeyError: if the spreadsheet has no worksheet with the given ``id``
@@ -100,8 +104,10 @@ class SpreadSheet:
 
         Args:
             id: numeric id of the worksheet
+
         Returns:
             WorkSheet: contained worksheet object or given default
+
         Raises:
             ValueError: if ``id`` is not an ``int``
         """
@@ -115,8 +121,10 @@ class SpreadSheet:
 
         Args:
             title(str): title/name of the worksheet to return
+
         Returns:
             WorkSheet: contained worksheet object
+
         Raises:
             KeyError: if the spreadsheet has no no worksheet with the given ``title``
         """
@@ -129,6 +137,7 @@ class SpreadSheet:
 
         Args:
             title(str): title/name of the worksheets to return, or ``None`` for all
+
         Returns:
             list: list of contained worksheet instances (possibly empty)
         """
@@ -222,6 +231,7 @@ class SheetsView(tools.list_view):
 
         Args:
             index: zero-based position or slice
+
         Raises:
             IndexError: if ``index`` is out of range
         """
@@ -240,6 +250,7 @@ class SheetsView(tools.list_view):
 
         Args:
             unique (bool): drop duplicates
+
         Returns:
             list: list of titles/name strings
         """
@@ -283,8 +294,10 @@ class WorkSheet:
 
         Args:
             index (str): cell/row/col index ('A1', '2', 'B') or slice ('A1':'C3')
+
         Returns:
             value (cell), list(col, row), or nested list (two-dimentional slice)
+
         Raises:
             TypeError: if ``index`` is not a string or slice of strings
             ValueError: if ``index`` canot be parsed
@@ -299,8 +312,10 @@ class WorkSheet:
         Args:
            row (int): zero-based row number
            col (int): zero-based column number
+
         Returns:
             cell value
+
         Raises:
             TypeError: if ``row`` or ``col`` is not an ``int``
             IndexError: if the position is out of range
@@ -314,6 +329,7 @@ class WorkSheet:
 
         Args:
             column_major (bool): as list of columns (default list of rows)
+
         Returns:
             list: list of lists with values
         """
@@ -410,6 +426,7 @@ class WorkSheet:
         Args:
             assign_name (bool): set name attribute on the DataFrame to sheet title.
             \**kwargs: passed to ``pandas.read_csv()`` (e.g. ``header``, ``index_col``)
+
         Returns:
             pandas.DataFrame: new ``DataFrame`` instance
         """

@@ -30,6 +30,7 @@ class Sheets:
             storage (str): location of storage file (default: ``%r``)
             scopes: scope URL(s) or ``'read'`` or ``'write'`` (default: ``%r``)
             no_webserver (bool): URL/code prompt instead of webbrowser auth
+
         Returns:
             Sheets: new Sheets instance with OAauth 2.0 credentials
         """
@@ -43,6 +44,7 @@ class Sheets:
 
         Args:
             developer_key (str): Google API key authorized for Drive and Sheets APIs
+
         Returns:
             Sheets: new Sheets instance using the specified key
         """
@@ -60,6 +62,7 @@ class Sheets:
                 OAauth 2.0 credentials
             developer_key (str): Google API key authorized for Drive
                 and Sheets APIs
+
         Raises:
             ValueEreror: If both ``credentials`` and ``developer_key`` are ``None``.
         """
@@ -105,6 +108,7 @@ class Sheets:
 
         Args:
             id (str): unique alphanumeric id of the spreadsheet
+
         Returns:
             bool: ``True`` if it can be fetched else ``False``
         """
@@ -119,8 +123,10 @@ class Sheets:
 
         Args:
             id (str): unique alphanumeric id of the spreadsheet
+
         Returns:
             SpreadSheet: new SpreadSheet instance
+
         Raises:
             KeyError: if no spreadsheet with the given ``id`` is found
         """
@@ -136,8 +142,10 @@ class Sheets:
 
         Args:
             id_or_url (str): unique alphanumeric id or URL of the spreadsheet
+
         Returns:
             New SpreadSheet instance or given default if none is found
+
         Raises:
             ValueError: if an URL is given from which no id could be extracted
         """
@@ -155,8 +163,10 @@ class Sheets:
 
         Args:
             title(str): title/name of the spreadsheet to return
+
         Returns:
             SpreadSheet: new SpreadSheet instance
+
         Raises:
             KeyError: if no spreadsheet with the given ``title`` is found
         """
@@ -171,6 +181,7 @@ class Sheets:
 
         Args:
             title(str): title/name of the spreadsheets to return, or ``None`` for all
+
         Returns:
             list: list of new SpreadSheet instances (possibly empty)
         """
@@ -200,6 +211,7 @@ class Sheets:
 
         Args:
             unique (bool): drop duplicates
+
         Returns:
             list: list of title/name strings
         """
