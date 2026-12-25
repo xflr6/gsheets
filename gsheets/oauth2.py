@@ -2,7 +2,9 @@
 
 import os
 
-from oauth2client import file, client, tools
+import oauth2client.client
+import oauth2client.file
+import oauth2client.tools
 
 from .tools import doctemplate
 
@@ -38,15 +40,14 @@ def get_credentials(scopes=None, secrets=None, storage=None, *,
 
     (secrets, storage) = map(os.path.expanduser, (secrets, storage))
 
-    store = file.Storage(storage)
+    store = oauth2client.file.Storage(storage)
     creds = store.get()
 
     if creds is None or creds.invalid:
-        flow = client.flow_from_clientsecrets(secrets, scopes)
+        flow = oauth2client.client.flow_from_clientsecrets(secrets, scopes)
         args = ['--noauth_local_webserver'] if no_webserver else []
-        flags = tools.argparser.parse_args(args)
-        creds = tools.run_flow(flow, store, flags)
-
+        flags = oauth2client.tools.argparser.parse_args(args)
+        creds = oauth2client.tools.run_flow(flow, store, flags)
     return creds
 
 
