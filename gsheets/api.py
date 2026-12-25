@@ -162,7 +162,7 @@ class Sheets:
         try:
             return next(self[id] for id, _ in files)
         except StopIteration:
-            raise KeyError(title)
+            raise KeyError(title) from None
 
     def findall(self, title=None):
         """Fetch and return a list of spreadsheets with the given title.

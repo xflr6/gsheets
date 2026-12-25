@@ -107,7 +107,7 @@ class Coordinates:
         try:
             return _match(coord).groups()
         except AttributeError:
-            raise ValueError(coord)
+            raise ValueError(coord) from None
 
     @staticmethod
     def _cint(col, *, _map={base26(i): i - 1 for i in range(1, 257)}):
@@ -124,7 +124,7 @@ class Coordinates:
         try:
             return _map[col.upper()]
         except KeyError:
-            raise ValueError(col)
+            raise ValueError(col) from None
 
     @staticmethod
     def _rint(row, *, _int=int):
