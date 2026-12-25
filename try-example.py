@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # flake8: noqa
 
-"""Import ``gsheets`` here and try example code w/ logging."""
+"""Import ``gsheets`` here and try example code with logging."""
 
 import logging
 
@@ -34,7 +34,7 @@ print(s[WORKSHEET_IDS[1]].at(row=1, col=1))
 
 s.sheets[1].to_csv('Spam.csv', encoding='utf-8', dialect='excel')
 
-csv_name = lambda infos: '%(title)s - %(sheet)s.csv' % infos
+csv_name = '{title} - {sheet}.csv'.format_map
 s.to_csv(make_filename=csv_name)
 
 print(s.find(WORKSHEET_NAMES[1]).to_frame(index_col='spam'))
