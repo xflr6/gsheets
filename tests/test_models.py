@@ -207,28 +207,28 @@ class TestWorkSheet:
 
     def test_to_csv(self, mocker, open_, ws):
         ws.to_csv(make_filename=None)
-        open_.assert_called_once_with('Spam - Spam1.csv', 'w',
+        open_.assert_called_once_with('Spam - Spam1.csv', mode='w',
                                       encoding='utf-8', newline='')
         write_calls = [mocker.call('1,2\r\n'), mocker.call('3,4\r\n')]
         assert open_.return_value.write.call_args_list == write_calls
 
     def test_to_csv_filename(self, mocker, open_, ws):
         ws.to_csv(filename='Spam.csv')
-        open_.assert_called_once_with('Spam.csv', 'w',
+        open_.assert_called_once_with('Spam.csv', mode='w',
                                       encoding='utf-8', newline='')
         write_calls = [mocker.call('1,2\r\n'), mocker.call('3,4\r\n')]
         assert open_.return_value.write.call_args_list == write_calls
 
     def test_to_csv_func(self, mocker, open_, ws):
         ws.to_csv(make_filename=lambda infos: '%(title)s-%(index)s-%(sheet)s.csv' % infos)
-        open_.assert_called_once_with('Spam-0-Spam1.csv', 'w',
+        open_.assert_called_once_with('Spam-0-Spam1.csv', mode='w',
                                       encoding='utf-8', newline='')
         write_calls = [mocker.call('1,2\r\n'), mocker.call('3,4\r\n')]
         assert open_.return_value.write.call_args_list == write_calls
 
     def test_to_csv_nonascii(self, mocker, open_, ws_nonascii):
         ws_nonascii.to_csv()
-        open_.assert_called_once_with('Spam - Spam1.csv', 'w',
+        open_.assert_called_once_with('Spam - Spam1.csv', mode='w',
                                       encoding='utf-8', newline='')
         write_calls = [mocker.call('Sp\xe4m,Eggs\r\n'), mocker.call(',1\r\n')]
         assert open_.return_value.write.call_args_list == write_calls

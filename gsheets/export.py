@@ -2,36 +2,43 @@
 
 import csv
 import io
+from typing import TypeAlias
 
 pandas = None
 
-__all__ = ['ENCODING', 'write_csv', 'write_dataframe']
-
-ENCODING = 'utf-8'
+__all__ = ['DIALECT',
+           'ENCODING',
+           'DialectLike',
+           'write_csv',
+           'write_dataframe']
 
 DIALECT = 'excel'
 
-MAKE_FILENAME = '%(title)s - %(sheet)s.csv'
+ENCODING = 'utf-8'
+
+DialectLike: TypeAlias = str | csv.Dialect | type[csv.Dialect]
 
 
-def write_csv(fileobj, /, rows, *,
-              dialect: csv.Dialect | type[csv.Dialect] | str = DIALECT) -> None:
-    """Dump rows to ``fileobj`` with the given CSV ``dialect``."""
-    csvwriter = csv.writer(fileobj, dialect=dialect)
-    csvwriter.writerows(rows)
+def write_csv(filename, /, rows, *, dialect: DialectLike = DIALECT,
+              encoding: str = ENCODING) -> None:
+    """Dump rows to ``filename`` with the given CSV ``dialect``."""
+    with open(filename, mode='w', encoding=encoding, newline='') as f:
+        _write_csv_rows(f, rows, dialect=dialect)
 
 
-def write_dataframe(rows, /, *,
-                    dialect: csv.Dialect | type[csv.Dialect] | str = DIALECT,
-                    **kwargs):
+def _write_csv_rows(fileobj, /, rows, *, dialect: DialectLike) -> None:
+    writer = csv.writer(fileobj, dialect=dialect)
+    writer.writerows(rows)
+
+
+def write_dataframe(rows, /, *, dialect: DialectLike = DIALECT, **kwargs):
     """Dump ``rows`` to string buffer and load with ``pandas.read_csv()`` using ``kwargs``."""
     global pandas
     if pandas is None:  # pragma: no cover
         import pandas
 
-    with io.StringIO() as fd:
-        write_csv(fd, rows, dialect=dialect)
-        fd.seek(0)
-        df = pandas.read_csv(fd, dialect=dialect, **kwargs)
-
+    with io.StringIO() as buf:
+        _write_csv_rows(buf, rows, dialect=dialect)
+        buf.seek(0)
+        df = pandas.read_csv(buf, dialect=dialect, **kwargs)
     return df

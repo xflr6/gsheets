@@ -6,7 +6,11 @@ from . import export
 from . import tools
 from . import urls
 
-__all__ = ['SpreadSheet', 'SheetsView', 'WorkSheet']
+__all__ = ['SpreadSheet',
+           'SheetsView',
+           'WorkSheet']
+
+MAKE_FILENAME = '%(title)s - %(sheet)s.csv'
 
 
 class SpreadSheet:
@@ -169,15 +173,15 @@ class SpreadSheet:
         return self._sheets[0]
 
     def to_csv(self, *,
-               encoding=export.ENCODING,
-               dialect=export.DIALECT,
-               make_filename=export.MAKE_FILENAME) -> None:
+               make_filename=MAKE_FILENAME,
+               dialect: export.DialectLike = export.DIALECT,
+               encoding: str = export.ENCODING) -> None:
         """Dump all worksheets of the spreadsheet to individual CSV files.
 
         Args:
-            encoding (str): result string encoding
-            dialect (str): :mod:`csv` dialect name or object to use
             make_filename: template or one-argument callable returning the filename
+            dialect: :mod:`csv` dialect name, instance, or type to use
+            encoding: result string encoding
 
         If ``make_filename`` is a string, it is string-interpolated with an
         infos-dictionary with the fields ``id`` (spreadhseet id), ``title``
@@ -191,9 +195,9 @@ class SpreadSheet:
         """
         for s in self._sheets:
             s.to_csv(None,
-                     encoding=encoding,
+                     make_filename=make_filename,
                      dialect=dialect,
-                     make_filename=make_filename)
+                     encoding=encoding)
 
 
 class SheetsView(tools.list_view):
@@ -361,17 +365,17 @@ class WorkSheet:
         """Number of cells in the worksheet (``int``)."""
         return self.nrows * self.ncols
 
-    def to_csv(self, filename=None, *,
-               encoding=export.ENCODING,
-               dialect=export.DIALECT,
-               make_filename=export.MAKE_FILENAME) -> None:
+    def to_csv(self, filename: str | None = None, *,
+               make_filename=MAKE_FILENAME,
+               dialect: export.DialectLike = export.DIALECT,
+               encoding: str = export.ENCODING) -> None:
         """Dump the worksheet to a CSV file.
 
         Args:
-            filename (str): result filename (if ``None`` use ``make_filename``)
-            encoding (str): result string encoding
-            dialect (str): :mod:`csv` dialect name or object to use
+            filename: result filename (if ``None`` use ``make_filename``)
             make_filename: template or one-argument callable returning the filename
+            dialect: :mod:`csv` dialect name, instance, or type to use
+            encoding: result string encoding
 
         If ``make_filename`` is a string, it is string-interpolated with an
         infos-dictionary with the fields ``id`` (spreadhseet id), ``title``
@@ -385,19 +389,20 @@ class WorkSheet:
         """
         if filename is None:
             if make_filename is None:
-                make_filename = export.MAKE_FILENAME
+                make_filename = MAKE_FILENAME
             infos = {'id': self._spreadsheet._id,
-                    'title': self._spreadsheet._title,
-                    'sheet': self._title,
-                    'gid': self._id,
-                    'index': self._index,
-                    'dialect': dialect}
+                     'title': self._spreadsheet._title,
+                     'sheet': self._title,
+                     'gid': self._id,
+                     'index': self._index,
+                     'dialect': dialect}
             if isinstance(make_filename, str):
                 filename = make_filename % infos
             else:
                 filename = make_filename(infos)
-        with open(filename, 'w', encoding=encoding, newline='') as fd:
-            export.write_csv(fd, self._values, dialect=dialect)
+        export.write_csv(filename, self._values,
+                         dialect=dialect,
+                         encoding=encoding)
 
     def to_frame(self, *, assign_name=False, **kwargs):
         r"""Return a pandas DataFrame loaded from the worksheet data.
