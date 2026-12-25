@@ -6,7 +6,9 @@ from .api import Sheets
 from .backend import build_service
 from .oauth2 import get_credentials
 
-__all__ = ['Sheets', 'get_credentials', 'build_service']
+__all__ = ['Sheets',
+           'get_credentials',
+           'build_service']
 
 __title__ = 'gsheets'
 __version__ = '0.6.2.dev0'
