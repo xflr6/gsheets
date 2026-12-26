@@ -7,7 +7,18 @@ __all__ = ['SheetUrl']
 
 
 class SheetUrl:
-    """URL for (the first or another) sheet of a Google docs spreadsheet."""
+    """URL for (the first or another) sheet of a Google docs spreadsheet.
+
+    Args:
+        id: alphanumeric id of the spreadsheet
+        gid: optional numeric id of the worksheet
+
+    >>> SheetUrl('spam').id
+    'spam'
+
+    >>> SheetUrl('spam', 42).gid
+    42
+    """
 
     _pattern = re.compile(r'/spreadsheets/d/(?P<id>[a-zA-Z0-9-_]+)')
 
@@ -26,14 +37,6 @@ class SheetUrl:
         return cls(id)
 
     def __init__(self, id: str, gid: int = 0) -> None:
-        """
-
-        >>> SheetUrl('spam').id
-        'spam'
-
-        >>> SheetUrl('spam', 42).gid
-        42
-        """
         self.id = id
         self.gid = gid
 

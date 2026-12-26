@@ -16,8 +16,24 @@ __all__ = ['Sheets']
 
 
 class Sheets:
-    """Collection of spreadsheets available from given OAuth 2.0 credentials
-    or API key.
+    """Collection of spreadsheets available from given OAuth 2.0 credentials or API key.
+
+    To access *private* data, you **must** provide OAuth2 ``credentials``
+    with *access* to the resource.
+
+    To access *public* data, you must provide either OAuth2 ``credentials``
+    **or** an API ``developer_key``.
+
+    Args:
+        credentials (google.oauth2.credentials.Credentials): OAauth 2.0 credentials
+        developer_key: Google API key authorized for Drive and Sheets APIs
+
+    Raises:
+        ValueError: If both ``credentials`` and ``developer_key`` are ``None``.
+
+    References:
+        - https://googleapis.github.io/google-api-python-client/docs/oauth-installed.html
+        - https://googleapis.github.io/google-api-python-client/docs/api-keys.html
     """
 
     @classmethod
@@ -56,21 +72,6 @@ class Sheets:
 
     def __init__(self, credentials=None,
                  developer_key: str | None = None) -> None:
-        """To access private data, you must provide OAuth2 credentials with
-        access to the resource.
-
-        To access public data, you may provide either an API key or
-        OAuth2 credentials.
-
-        Args:
-            credentials (google.oauth2.credentials.Credentials):
-                OAauth 2.0 credentials
-            developer_key (str): Google API key authorized for Drive
-                and Sheets APIs
-
-        Raises:
-            ValueEreror: If both ``credentials`` and ``developer_key`` are ``None``.
-        """
         if credentials is None and developer_key is None:
             raise ValueError('need credentials or developer_key')
 
