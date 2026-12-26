@@ -50,7 +50,7 @@ dev = [  # $ pip install -e . --group dev
   { include-group = "test" },
   { include-group = "typing" },
 ]
-docs = ["sphinx", "sphinx-rtd-theme"]
+docs = ["Sphinx", "sphinx-autodoc-typehints", "sphinx-rtd-theme"]
 lint = ["flake8", "Flake8-pyproject", "pep8-naming"]
 test = ["coverage", "mock>=4", "pytest>=8", "pytest-cov", "pytest-mock>=3"]
 typing = ["mypy"]

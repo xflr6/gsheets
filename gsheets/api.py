@@ -29,13 +29,10 @@ class Sheets:
         """Return a spreadsheet collection using OAauth 2.0 credentials.
 
         Args:
-            secrets (str): location of secrets file (default: ``%r``)
-            storage (str): location of storage file (default: ``%r``)
+            secrets: location of secrets file (default: ``%r``)
+            storage: location of storage file (default: ``%r``)
             scopes: scope URL(s) or ``'read'`` or ``'write'`` (default: ``%r``)
-            no_webserver (bool): use URL/code prompt instead of webbrowser auth
-
-        Returns:
-            Sheets: new Sheets instance with OAauth 2.0 credentials
+            no_webserver: use URL/code prompt instead of webbrowser auth
 
         References:
             - https://googleapis.github.io/google-api-python-client/docs/oauth-installed.html
@@ -50,10 +47,7 @@ class Sheets:
         """Return a spreadsheet collection using an API key.
 
         Args:
-            developer_key (str): Google API key authorized for Drive and Sheets APIs
-
-        Returns:
-            Sheets: new Sheets instance using the specified key
+            developer_key: Google API key authorized for Drive and Sheets APIs
 
         References:
             - https://googleapis.github.io/google-api-python-client/docs/api-keys.html
@@ -98,19 +92,11 @@ class Sheets:
                                      developerKey=self._developer_key)
 
     def __len__(self) -> int:
-        """Return the number of available spreadsheets.
-
-        Returns:
-            int: number of spreadsheets
-        """
+        """Return the number of available spreadsheets."""
         return sum(1 for _ in backend.iterfiles(service=self._drive))
 
     def __iter__(self) -> Iterator[models.SpreadSheet]:
-        """Fetch and yield all available spreadsheets.
-
-        Yields:
-            new SpreadSheet spreadsheet instances
-        """
+        """Fetch and yield all available spreadsheets."""
         for id, _ in backend.iterfiles(service=self._drive):
             yield self[id]
 
@@ -118,10 +104,7 @@ class Sheets:
         """Return whether there is a spreadsheet with the given id.
 
         Args:
-            id (str): unique alphanumeric id of the spreadsheet
-
-        Returns:
-            bool: ``True`` if it can be fetched else ``False``
+            id: unique alphanumeric id of the spreadsheet
         """
         try:
             backend.spreadsheet(id, service=self._sheets)
@@ -133,10 +116,7 @@ class Sheets:
         """Fetch and return the spreadsheet with the given id.
 
         Args:
-            id (str): unique alphanumeric id of the spreadsheet
-
-        Returns:
-            SpreadSheet: new SpreadSheet instance
+            id: unique alphanumeric id of the spreadsheet
 
         Raises:
             KeyError: if no spreadsheet with the given ``id`` is found
@@ -152,7 +132,7 @@ class Sheets:
         """Fetch and return the spreadsheet with the given id or url.
 
         Args:
-            id_or_url (str): unique alphanumeric id or URL of the spreadsheet
+            id_or_url: unique alphanumeric id or URL of the spreadsheet
 
         Returns:
             New SpreadSheet instance or given default if none is found
@@ -173,10 +153,7 @@ class Sheets:
         """Fetch and return the first spreadsheet with the given title.
 
         Args:
-            title(str): title/name of the spreadsheet to return
-
-        Returns:
-            SpreadSheet: new SpreadSheet instance
+            title: title/name of the spreadsheet to return
 
         Raises:
             KeyError: if no spreadsheet with the given ``title`` is found
@@ -191,10 +168,7 @@ class Sheets:
         """Fetch and return the list of spreadsheets with the given title.
 
         Args:
-            title(str): title/name of the spreadsheets to return, or ``None`` for all
-
-        Returns:
-            list: list of new SpreadSheet instances (possibly empty)
+            title: title/name of the spreadsheets to return, or ``None`` for all
         """
         if title is None:
             return list(self)
@@ -202,29 +176,18 @@ class Sheets:
         return [self[id] for id, _ in files]
 
     def iterfiles(self) -> Iterator[tuple[str, str]]:
-        """Yield ``(id, title)`` pairs for all available spreadsheets.
-
-        Yields:
-            pairs of unique id (``str``) and title/name (``str``)
-        """
+        """Yield ``(id, title)`` pairs for all available spreadsheets."""
         return backend.iterfiles(service=self._drive)
 
     def ids(self) -> list[str]:
-        """Return the list of all available spreadsheet alphanumeric ids.
-
-        Returns:
-            list: list of unique alphanumeric id strings
-        """
+        """Return the list of all available spreadsheet alphanumeric ids."""
         return [id for id, _ in self.iterfiles()]
 
     def titles(self, unique: bool = False) -> list[str]:
         """Return the list of all available spreadsheet titles.
 
         Args:
-            unique (bool): drop duplicates
-
-        Returns:
-            list: list of title/name strings
+            unique: drop duplicates
         """
         if unique:
             return tools.uniqued(title for _, title in self.iterfiles())

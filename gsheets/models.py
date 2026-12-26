@@ -54,29 +54,18 @@ class SpreadSheet:
         return NotImplemented
 
     def __len__(self) -> int:
-        """Return the number of contained worksheets.
-
-        Returns:
-            int: number of worksheets
-        """
+        """Return the number of contained worksheets."""
         return len(self._sheets)
 
     def __iter__(self) -> Iterator['WorkSheet']:
-        """Yield all contained worksheets.
-
-        Yields:
-            WorkSheet objects (spreadsheet members)
-        """
+        """Yield all contained worksheets."""
         return iter(self._sheets)
 
     def __contains__(self, id: int) -> bool:
         """Return whether the spreadsheet has a worksheet with the given id.
 
         Args:
-            id (int): numeric id of the worksheet
-
-        Returns:
-            bool: ``True`` if such a worksheet is present else ``False``
+            id: numeric id of the worksheet
 
         Raises:
             TypeError: if ``id`` is not an ``int``
@@ -90,9 +79,6 @@ class SpreadSheet:
 
         Args:
             id: numeric id of the worksheet
-
-        Returns:
-            WorkSheet: contained worksheet object
 
         Raises:
             TypeError: if ``id`` is not an ``int``
@@ -123,10 +109,7 @@ class SpreadSheet:
         """Return the **first** contained worksheet with the given title.
 
         Args:
-            title(str): title/name of the worksheet to return
-
-        Returns:
-            WorkSheet: contained worksheet object
+            title: title/name of the worksheet to return
 
         Raises:
             KeyError: if the spreadsheet has no no worksheet with the given ``title``
@@ -139,10 +122,7 @@ class SpreadSheet:
         """Return the list of contained worksheets with the given title.
 
         Args:
-            title(str): title/name of the worksheets to return, or ``None`` for all
-
-        Returns:
-            list: list of contained worksheet instances (possibly empty)
+            title: title/name of the worksheets to return, or ``None`` for all
         """
         if title is None:
             return list(self._sheets)
@@ -159,12 +139,12 @@ class SpreadSheet:
 
     @property
     def sheets(self):
-        """List view of the contained worksheets (positional access). """
+        """List view of the contained worksheets (positional access)."""
         return SheetsView(self._sheets)
 
     @property
     def id(self) -> str:
-        """Unique alphanumeric id of the spreadsheet (``str``).
+        """Unique alphanumeric id of the spreadsheet.
 
         References:
             - https://developers.google.com/workspace/sheets/api/guides/concepts#spreadsheet-id
@@ -173,12 +153,12 @@ class SpreadSheet:
 
     @property
     def title(self) -> str:
-        """Title/name of the spreadsheet (``str``)."""
+        """Title/name of the spreadsheet."""
         return self._title
 
     @property
     def url(self) -> str:
-        """URL pointing to the first worksheet of the spreadsheet (``str``)."""
+        """URL pointing to the first worksheet of the spreadsheet."""
         return self._url.to_string()
 
     @property
@@ -241,21 +221,14 @@ class SheetsView(tools.list_view):
         return self._items[index]
 
     def ids(self) -> list[int]:
-        """Return the list of contained worksheet stable numeric ids.
-
-        Returns:
-            list: list of numeric ids (``int``)
-        """
+        """Return the list of contained worksheet stable numeric ids."""
         return [s.id for s in self._items]
 
     def titles(self, *, unique: bool = False) -> list[str]:
         """Return the list of contained worksheet titles.
 
         Args:
-            unique (bool): drop duplicates
-
-        Returns:
-            list: list of titles/name strings
+            unique: drop duplicates
         """
         if unique:
             return tools.uniqued(s.title for s in self._items)
@@ -296,7 +269,7 @@ class WorkSheet:
         """Return the value(s) of the given cell(s).
 
         Args:
-            index (str): cell/row/column index ('A1', '2', 'B') or slice ('A1':'C3')
+            index: cell/row/column index ('A1', '2', 'B') or slice ('A1':'C3')
 
         Returns:
             scalar value (cell), list (row/column), or nested list (two-dimentional slice)
@@ -313,11 +286,8 @@ class WorkSheet:
         """Return the scalar value at the given cell position.
 
         Args:
-           row (int): zero-based row number
-           col (int): zero-based column number
-
-        Returns:
-            cell value
+           row: zero-based row number
+           col: zero-based column number
 
         Raises:
             TypeError: if ``row`` or ``col`` is not an ``int``
@@ -331,7 +301,7 @@ class WorkSheet:
         """Return the worksheet values as a nested list of rows/columns.
 
         Args:
-            column_major (bool): as list of columns (default list of rows)
+            column_major: as list of columns (default list of rows)
 
         Returns:
             list: list of lists with scalar values
@@ -347,7 +317,7 @@ class WorkSheet:
 
     @property
     def id(self) -> int:
-        """Stable numeric worksheet id (``int``), unique within its spreadsheet.
+        """Stable numeric worksheet id, unique within its spreadsheet.
 
         References:
             - https://developers.google.com/workspace/sheets/api/guides/concepts#sheet-id
@@ -356,12 +326,12 @@ class WorkSheet:
 
     @property
     def title(self) -> str:
-        """Worksheet title/name (``str``)."""
+        """Worksheet title/name."""
         return self._title
 
     @property
     def url(self) -> str:
-        """URL pointing to the worksheet (``str``)."""
+        """URL pointing to the worksheet."""
         return self._spreadsheet._url.to_string(gid=self.id)
 
     @property
@@ -371,17 +341,17 @@ class WorkSheet:
 
     @property
     def nrows(self) -> int:
-        """Number of rows in the worksheet (``int``)."""
+        """Number of rows in the worksheet."""
         return len(self._values)
 
     @property
     def ncols(self) -> int:
-        """Number of columns in the worksheet (int)."""
+        """Number of columns in the worksheet."""
         return len(self._values[0])
 
     @property
     def ncells(self) -> int:
-        """Number of cells in the worksheet (``int``)."""
+        """Number of cells in the worksheet."""
         return self.nrows * self.ncols
 
     def to_csv(self, filename: str | None = None, *,
@@ -427,7 +397,7 @@ class WorkSheet:
         r"""Return a pandas DataFrame loaded from the worksheet data.
 
         Args:
-            assign_name (bool): set name attribute on the DataFrame to sheet title.
+            assign_name: set name attribute on the DataFrame to sheet title.
             \**kwargs: passed to ``pandas.read_csv()`` (e.g. ``header``, ``index_col``)
 
         Returns:
