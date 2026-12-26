@@ -12,15 +12,15 @@ def test_from_files(oauth2):
     oauth2.file.Storage.return_value.get.return_value = None
 
     sheets = gsheets.Sheets.from_files()
+    assert isinstance(sheets, gsheets.Sheets)
+    assert sheets._creds is oauth2.tools.run_flow.return_value
+    assert sheets._developer_key is None
 
     oauth2.client.flow_from_clientsecrets.assert_called_once()
     oauth2.tools.run_flow.assert_called_once_with(
         oauth2.client.flow_from_clientsecrets.return_value,
         oauth2.file.Storage.return_value,
         oauth2.tools.argparser.parse_args.return_value)
-    assert isinstance(sheets, gsheets.Sheets)
-    assert sheets._creds is oauth2.tools.run_flow.return_value
-    assert sheets._developer_key is None
 
 
 def test_from_files_cached(oauth2):
