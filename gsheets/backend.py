@@ -40,10 +40,11 @@ def build_service(name: str | None = None, **kwargs):
     return apiclient.discovery.build(**kwargs)
 
 
-def iterfiles(service, *,
+def iterfiles(*,
               name: str | None = None,
               mimeType: str | None = SHEET,  # noqa: N803
-              order: str = FILEORDER) -> Iterator[tuple[str, str]]:
+              order: str = FILEORDER,
+              service) -> Iterator[tuple[str, str]]:
     """Fetch and yield ``(id, name)`` pairs for Google drive files."""
     params = {'orderBy': order, 'pageToken': None}
     q = []
@@ -65,26 +66,25 @@ def iterfiles(service, *,
             return
 
 
-def spreadsheet(service, id):
-    """Fetch and return spreadsheet meta data with Google sheets API."""
-    request = service.spreadsheets().get(spreadsheetId=id)
+def spreadsheet(spreadsheet_id: str, /, *, service):
+    """Fetch and return spreadsheet metadata with Google sheets API."""
+    request = service.spreadsheets().get(spreadsheetId=spreadsheet_id)
     try:
         response = request.execute()
     except apiclient.errors.HttpError as e:
         if e.resp.status == 404:
-            raise KeyError(id) from None
-        else:  # pragma: no cover
-            raise
+            raise KeyError(spreadsheet_id) from None
+        raise  # pragma: no cover
     return response
 
 
-def values(service, id, ranges):
+def values(spreadsheet_id: str, /, ranges, *, service):
     """Fetch and return spreadsheet cell values with Google sheets API."""
-    params = {'majorDimension': 'ROWS',
+    params = {'spreadsheetId': spreadsheet_id,
+              'ranges': ranges,
+              'majorDimension': 'ROWS',
               'valueRenderOption': 'UNFORMATTED_VALUE',
-              'dateTimeRenderOption': 'FORMATTED_STRING',
-              'spreadsheetId': id,
-              'ranges': ranges}
+              'dateTimeRenderOption': 'FORMATTED_STRING'}
     request = service.spreadsheets().values().batchGet(**params)
     response = request.execute()
     return response['valueRanges']

@@ -18,13 +18,13 @@ class SpreadSheet:
 
     @classmethod
     def _from_response(cls, response, service):
-        id = response['spreadsheetId']
+        spreadsheet_id = response['spreadsheetId']
         title = response['properties']['title']
         ranges = [backend.quote(s['properties']['title'])
                   for s in response['sheets']]
-        values = backend.values(service, id, ranges)
+        values = backend.values(spreadsheet_id, ranges, service=service)
         sheets = map(WorkSheet._from_response, response['sheets'], values)
-        return cls(id, title, list(sheets), service)
+        return cls(spreadsheet_id, title, list(sheets), service)
 
     def __init__(self, id, title, sheets, service) -> None:
         self._id = id

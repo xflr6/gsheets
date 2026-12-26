@@ -92,7 +92,7 @@ class Sheets:
         Returns:
             int: number of spreadsheets
         """
-        return sum(1 for _ in backend.iterfiles(self._drive))
+        return sum(1 for _ in backend.iterfiles(service=self._drive))
 
     def __iter__(self):
         """Fetch and yield all available spreadsheets.
@@ -100,7 +100,7 @@ class Sheets:
         Yields:
             new SpreadSheet spreadsheet instances
         """
-        for id, _ in backend.iterfiles(self._drive):
+        for id, _ in backend.iterfiles(service=self._drive):
             yield self[id]
 
     def __contains__(self, id) -> bool:
@@ -113,7 +113,7 @@ class Sheets:
             bool: ``True`` if it can be fetched else ``False``
         """
         try:
-            backend.spreadsheet(self._sheets, id)
+            backend.spreadsheet(id, service=self._sheets)
         except KeyError:
             return False
         return True
@@ -132,7 +132,7 @@ class Sheets:
         """
         if id == slice(None, None):
             return list(self)
-        response = backend.spreadsheet(self._sheets, id)
+        response = backend.spreadsheet(id, service=self._sheets)
         result = models.SpreadSheet._from_response(response, self._sheets)
         result._api = self
         return result
@@ -170,7 +170,7 @@ class Sheets:
         Raises:
             KeyError: if no spreadsheet with the given ``title`` is found
         """
-        files = backend.iterfiles(self._drive, name=title)
+        files = backend.iterfiles(name=title, service=self._drive)
         try:
             return next(self[id] for id, _ in files)
         except StopIteration:
@@ -187,7 +187,7 @@ class Sheets:
         """
         if title is None:
             return list(self)
-        files = backend.iterfiles(self._drive, name=title)
+        files = backend.iterfiles(name=title, service=self._drive)
         return [self[id] for id, _ in files]
 
     def iterfiles(self) -> Iterator[tuple[str, str]]:
@@ -196,7 +196,7 @@ class Sheets:
         Yields:
             pairs of unique id (``str``) and title/name (``str``)
         """
-        return backend.iterfiles(self._drive)
+        return backend.iterfiles(service=self._drive)
 
     def ids(self) -> list[str]:
         """Return a list of all available spreadsheet ids.
