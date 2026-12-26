@@ -124,10 +124,12 @@ class Sheets:
         """
         if id == slice(None, None):
             return list(self)
-        response = backend.spreadsheet(id, service=self._sheets)
-        result = models.SpreadSheet._from_response(response, self._sheets)
-        result._api = self
-        return result
+        spreadsheet = backend.spreadsheet(id, service=self._sheets)
+        worksheet_ranges = [backend.quote(s['properties']['title'])
+                            for s in spreadsheet['sheets']]
+        values = backend.values(spreadsheet['spreadsheetId'], worksheet_ranges,
+                                service=self._sheets)
+        return models.SpreadSheet._from_responses(spreadsheet, values)
 
     def get(self, id_or_url: str, default=None):
         """Fetch and return the spreadsheet with the given id or url.

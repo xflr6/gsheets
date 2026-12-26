@@ -1,9 +1,9 @@
 """Python objects for spreadsheets consisting of worksheets."""
 
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
+import functools
 from typing import Self
 
-from . import backend
 from . import coordinates
 from . import export
 from . import tools
@@ -20,25 +20,23 @@ class SpreadSheet:
     """Fetched collection of worksheets."""
 
     @classmethod
-    def _from_response(cls, response, service) -> Self:
-        spreadsheet_id = response['spreadsheetId']
-        title = response['properties']['title']
-        ranges = [backend.quote(s['properties']['title'])
-                  for s in response['sheets']]
-        values = backend.values(spreadsheet_id, ranges, service=service)
-        sheets = map(WorkSheet._from_response, response['sheets'], values)
-        return cls(spreadsheet_id, title, list(sheets), service)
+    def _from_responses(cls, spreadsheet, values) -> Self:
+        inst = object.__new__(cls)
+        make_worksheet = functools.partial(WorkSheet._from_response,
+                                           spreadsheet=inst)
+        sheets = map(make_worksheet, spreadsheet['sheets'], values)
+        inst.__init__(spreadsheet['spreadsheetId'],  # type: ignore[misc]
+                      spreadsheet['properties']['title'], sheets)
+        return inst
 
-    def __init__(self, id: str, title: str, sheets, service) -> None:
+    def __init__(self, id: str, title: str,
+                 sheets: Iterable['WorkSheet']) -> None:
         self._id = id
-        self._title = title
         self._url = urls.SheetUrl(self._id)
-        self._sheets = sheets
-        for s in sheets:
-            s._spreadsheet = self
-        self._map = {s.id: s for s in sheets}
-        self._titles = tools.group_dict(sheets, lambda s: s.title)
-        self._service = service
+        self._title = title
+        self._sheets = list(sheets)
+        self._map = {s.id: s for s in self._sheets}
+        self._titles = tools.group_dict(self._sheets, lambda s: s.title)
 
     def __repr__(self) -> str:
         return f'<{self.__class__.__name__} {self._url.short_id} {self._title!r}>'
@@ -239,17 +237,19 @@ class WorkSheet:
     """Two-dimensional table with cells accessible via A1 notation."""
 
     @classmethod
-    def _from_response(cls, response, valuerange) -> Self:
-        prop = response['properties']
-        values = valuerange.get('values', [[]])
-        return cls(prop['sheetId'], prop['title'], prop['index'], values)
+    def _from_response(cls, sheet, valuerange, spreadsheet) -> Self:
+        prop = sheet['properties']
+        return cls(prop['sheetId'], prop['title'], prop['index'],
+                   valuerange.get('values', [[]]),
+                   spreadsheet=spreadsheet)
 
-    def __init__(self, id: int, title: str, index: int, values) -> None:
+    def __init__(self, id: int, title: str, index: int, values, *,
+                 spreadsheet: SpreadSheet) -> None:
         self._id = id
         self._title = title
         self._index = index
         self._values = values
-        self._spreadsheet = None
+        self._spreadsheet = spreadsheet
 
     def __repr__(self) -> str:
         return (f'<{self.__class__.__name__} {self._id:d} {self._title!r}'
