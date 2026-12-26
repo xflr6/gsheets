@@ -36,6 +36,7 @@ def write_dataframe(rows, /, *, dialect: DialectLike = DIALECT, **kwargs):
     global pandas
     if pandas is None:  # pragma: no cover
         import pandas
+        assert pandas is not None
 
     with io.StringIO() as buf:
         _write_csv_rows(buf, rows, dialect=dialect)
