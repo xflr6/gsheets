@@ -111,7 +111,6 @@ class Coordinates:
 
     _pattern = re.compile(textwrap.dedent(
         r'''
-        (?ix)  # re.IGNORECASE | re.VERBOSE
         \s*
         (?:
           (?:
@@ -124,7 +123,8 @@ class Coordinates:
           (?P<row>[1-9][0-9]*)
         )
         \s*
-        ''').strip())
+        ''').strip(),
+        flags=re.IGNORECASE | re.VERBOSE)
 
     @staticmethod
     def _parse(coord, *, _fullmatch=_pattern.fullmatch):
