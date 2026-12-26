@@ -39,3 +39,17 @@ def test_iterfiles_nomime(services):
     mock_list.assert_called_once_with(orderBy='folder,name,createdTime',
                                       pageToken=None)
     mock_list.return_value.execute.assert_called_once_with()
+
+
+@pytest.mark.parametrize(('worksheet_name', 'expected'),
+                         [('Sheet1', 'Sheet1'),
+                          ("Jon's_Data", "Jon's_Data"),
+                          ('My Custom Sheet', 'My Custom Sheet'),
+                          ('工作表', '工作表'),
+                          ('A0', 'A0'),
+                          ('A\N{DEVANAGARI DIGIT ONE}',
+                           'A\N{DEVANAGARI DIGIT ONE}'),
+                          ('A1', "'A1'"),
+                          ('DKC3', "'DKC3'")])
+def test_quote(worksheet_name, expected):
+    assert backend.quote(worksheet_name) == expected

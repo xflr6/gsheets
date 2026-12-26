@@ -19,8 +19,8 @@ SHEET = 'application/vnd.google-apps.spreadsheet'
 
 FILEORDER = 'folder,name,createdTime'
 
-IS_ALPHANUMERIC_A1 = re.compile(r'[a-zA-Z]{1,3}'  # last column 'ZZZ' (18_278)
-                                r'\d{1,}').fullmatch
+# Last column: 'ZZZ' (18_278)
+ALPHANUMERIC_A1 = re.compile(r'[A-Z]{1,3}[1-9][0-9]*', flags=re.IGNORECASE)
 
 
 def build_service(name: Literal['sheets', 'drive'] | None = None, **kwargs):
@@ -101,7 +101,7 @@ def values(spreadsheet_id: str, /, ranges, *, service):
 
 
 def quote(worksheet_name: str, /) -> str:
-    """Return ``worksheet_name``, single-quote if needed.
+    """Return ``worksheet_name`` adding single-quotes only if *needed*.
 
     >>> quote('spam')
     'spam'
@@ -111,8 +111,10 @@ def quote(worksheet_name: str, /) -> str:
 
     >>> quote('DKC3')
     "'DKC3'"
+
+    References:
+        - https://developers.google.com/workspace/sheets/api/guides/concepts#a1-notation
     """
-    if IS_ALPHANUMERIC_A1(worksheet_name):
-        # https://developers.google.com/workspace/sheets/api/guides/concepts#a1-notation
+    if ALPHANUMERIC_A1.fullmatch(worksheet_name) is not None:
         return f"'{worksheet_name}'"
     return worksheet_name
