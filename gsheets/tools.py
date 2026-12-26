@@ -27,7 +27,7 @@ def doctemplate(*args):
 
 
 class list_view:  # noqa: N801
-    """Readonly view on a list or sequence.
+    """Readonly view of a list or other kind of sequence.
 
     >>> list_view(['spam'])
     ['spam']

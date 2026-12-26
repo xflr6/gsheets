@@ -1,5 +1,8 @@
 """Python objects for spreadsheets consisting of worksheets."""
 
+from collections.abc import Iterator
+from typing import Self
+
 from . import backend
 from . import coordinates
 from . import export
@@ -17,7 +20,7 @@ class SpreadSheet:
     """Fetched collection of worksheets."""
 
     @classmethod
-    def _from_response(cls, response, service):
+    def _from_response(cls, response, service) -> Self:
         spreadsheet_id = response['spreadsheetId']
         title = response['properties']['title']
         ranges = [backend.quote(s['properties']['title'])
@@ -26,7 +29,7 @@ class SpreadSheet:
         sheets = map(WorkSheet._from_response, response['sheets'], values)
         return cls(spreadsheet_id, title, list(sheets), service)
 
-    def __init__(self, id, title, sheets, service) -> None:
+    def __init__(self, id: str, title: str, sheets, service) -> None:
         self._id = id
         self._title = title
         self._url = urls.SheetUrl(self._id)
@@ -58,7 +61,7 @@ class SpreadSheet:
         """
         return len(self._sheets)
 
-    def __iter__(self):
+    def __iter__(self) -> Iterator['WorkSheet']:
         """Yield all contained worksheets.
 
         Yields:
@@ -66,8 +69,8 @@ class SpreadSheet:
         """
         return iter(self._sheets)
 
-    def __contains__(self, id) -> bool:
-        """Return if the spreadsheet has a worksheet with the given id.
+    def __contains__(self, id: int) -> bool:
+        """Return whether the spreadsheet has a worksheet with the given id.
 
         Args:
             id (int): numeric id of the worksheet
@@ -82,8 +85,8 @@ class SpreadSheet:
             raise TypeError(id)
         return id in self._map
 
-    def __getitem__(self, id):
-        """Return the worksheet with the given id.
+    def __getitem__(self, id: int) -> 'WorkSheet':
+        """Return the contained worksheet with the given id.
 
         Args:
             id: numeric id of the worksheet
@@ -99,8 +102,8 @@ class SpreadSheet:
             raise TypeError(id)
         return self._map[id]
 
-    def get(self, id, default=None):
-        """Return the worksheet with the given id or the given default.
+    def get(self, id: int, default=None):
+        """Return the contained worksheet with the given id or the given default.
 
         Args:
             id: numeric id of the worksheet
@@ -116,8 +119,8 @@ class SpreadSheet:
         except KeyError:
             return default
 
-    def find(self, title):
-        """Return the first worksheet with the given title.
+    def find(self, title: str) -> 'WorkSheet':
+        """Return the **first** contained worksheet with the given title.
 
         Args:
             title(str): title/name of the worksheet to return
@@ -132,8 +135,8 @@ class SpreadSheet:
             raise KeyError(title)
         return self._titles[title][0]
 
-    def findall(self, title=None):
-        """Return a list of worksheets with the given title.
+    def findall(self, title: str | None = None) -> list['WorkSheet']:
+        """Return the list of contained worksheets with the given title.
 
         Args:
             title(str): title/name of the worksheets to return, or ``None`` for all
@@ -156,7 +159,7 @@ class SpreadSheet:
 
     @property
     def sheets(self):
-        """List view of the worksheets in the spreadsheet (positional access). """
+        """List view of the contained worksheets (positional access). """
         return SheetsView(self._sheets)
 
     @property
@@ -179,7 +182,7 @@ class SpreadSheet:
         return self._url.to_string()
 
     @property
-    def first_sheet(self):
+    def first_sheet(self) -> 'WorkSheet':
         """The first worksheet of the spreadsheet."""
         return self._sheets[0]
 
@@ -226,7 +229,7 @@ class SheetsView(tools.list_view):
                     or any(s != o for s, o in zip(self._items, other._items)))
         return NotImplemented
 
-    def __getitem__(self, index):
+    def __getitem__(self, index) -> 'WorkSheet':
         """Return the worksheet at the given index (position).
 
         Args:
@@ -237,16 +240,16 @@ class SheetsView(tools.list_view):
         """
         return self._items[index]
 
-    def ids(self) -> list[str]:
-        """Return a list of contained worksheet ids.
+    def ids(self) -> list[int]:
+        """Return the list of contained worksheet stable numeric ids.
 
         Returns:
             list: list of numeric ids (``int``)
         """
         return [s.id for s in self._items]
 
-    def titles(self, *, unique=False) -> list[str]:
-        """Return a list of contained worksheet titles.
+    def titles(self, *, unique: bool = False) -> list[str]:
+        """Return the list of contained worksheet titles.
 
         Args:
             unique (bool): drop duplicates
@@ -263,12 +266,12 @@ class WorkSheet:
     """Two-dimensional table with cells accessible via A1 notation."""
 
     @classmethod
-    def _from_response(cls, response, valuerange):
+    def _from_response(cls, response, valuerange) -> Self:
         prop = response['properties']
         values = valuerange.get('values', [[]])
         return cls(prop['sheetId'], prop['title'], prop['index'], values)
 
-    def __init__(self, id, title, index, values) -> None:
+    def __init__(self, id: int, title: str, index: int, values) -> None:
         self._id = id
         self._title = title
         self._index = index
@@ -293,10 +296,10 @@ class WorkSheet:
         """Return the value(s) of the given cell(s).
 
         Args:
-            index (str): cell/row/col index ('A1', '2', 'B') or slice ('A1':'C3')
+            index (str): cell/row/column index ('A1', '2', 'B') or slice ('A1':'C3')
 
         Returns:
-            value (cell), list(col, row), or nested list (two-dimentional slice)
+            scalar value (cell), list (row/column), or nested list (two-dimentional slice)
 
         Raises:
             TypeError: if ``index`` is not a string or slice of strings
@@ -306,8 +309,8 @@ class WorkSheet:
         getter = coordinates.Coordinates.from_string(index)
         return getter(self._values)
 
-    def at(self, row, col):
-        """Return the value at the given cell position.
+    def at(self, row: int, col: int):
+        """Return the scalar value at the given cell position.
 
         Args:
            row (int): zero-based row number
@@ -324,26 +327,26 @@ class WorkSheet:
             raise TypeError(row, col)
         return self._values[row][col]
 
-    def values(self, *, column_major=False):
-        """Return a nested list with the worksheet values.
+    def values(self, *, column_major: bool = False):
+        """Return the worksheet values as a nested list of rows/columns.
 
         Args:
             column_major (bool): as list of columns (default list of rows)
 
         Returns:
-            list: list of lists with values
+            list: list of lists with scalar values
         """
         if column_major:
             return list(map(list, zip(*self._values)))
         return [row.copy() for row in self._values]
 
     @property
-    def spreadsheet(self):
+    def spreadsheet(self) -> SpreadSheet:
         """Containing spreadsheet of the worksheet."""
         return self._spreadsheet
 
     @property
-    def id(self) -> str:
+    def id(self) -> int:
         """Stable numeric worksheet id (``int``), unique within its spreadsheet.
 
         References:
@@ -362,7 +365,7 @@ class WorkSheet:
         return self._spreadsheet._url.to_string(gid=self.id)
 
     @property
-    def index(self):
+    def index(self) -> int:
         """Zero-based position of the worksheet."""
         return self._index
 
@@ -420,7 +423,7 @@ class WorkSheet:
                          dialect=dialect,
                          encoding=encoding)
 
-    def to_frame(self, *, assign_name=False, **kwargs):
+    def to_frame(self, *, assign_name: bool = False, **kwargs):
         r"""Return a pandas DataFrame loaded from the worksheet data.
 
         Args:

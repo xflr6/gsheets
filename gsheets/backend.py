@@ -2,6 +2,7 @@
 
 from collections.abc import Iterator
 import re
+from typing import Literal
 
 import apiclient
 
@@ -22,8 +23,17 @@ IS_ALPHANUMERIC_A1 = re.compile(r'[a-zA-Z]{1,3}'  # last column 'ZZZ' (18_278)
                                 r'\d{1,}').fullmatch
 
 
-def build_service(name: str | None = None, **kwargs):
-    """Return a service endpoint for interacting with a Google API."""
+def build_service(name: Literal['sheets', 'drive'] | None = None, **kwargs):
+    r"""Return a service endpoint object for interacting with a Google API.
+
+    Args:
+        name: if given, sets default values for ``serviceName`` and ``version``
+            in ``kwargs`` for the Sheets/Drive API.
+        \**kwargs: passed to ``apiclient.discovery.build()``.
+
+    References:
+        - https://googleapis.github.io/google-api-python-client/docs/start.html#build-the-service-object
+    """  # noqa: E501
     if name is not None:
         for kw, value in SERVICES[name].items():
             kwargs.setdefault(kw, value)

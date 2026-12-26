@@ -1,7 +1,8 @@
 """Main interface for the library user."""
 
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 import functools
+from typing import Self
 
 from . import backend
 from . import models
@@ -21,25 +22,31 @@ class Sheets:
 
     @classmethod
     @tools.doctemplate(oauth2.SECRETS, oauth2.STORAGE, oauth2.SCOPES)
-    def from_files(cls, secrets=None, storage=None, scopes=None, *,
-                   no_webserver=False):
-        """Return a spreadsheet collection making OAauth 2.0 credentials.
+    def from_files(cls, secrets: str | None = None,
+                   storage: str | None = None,
+                   scopes: Sequence[str] | str | None = None, *,
+                   no_webserver: bool = False) -> Self:
+        """Return a spreadsheet collection using OAauth 2.0 credentials.
 
         Args:
             secrets (str): location of secrets file (default: ``%r``)
             storage (str): location of storage file (default: ``%r``)
             scopes: scope URL(s) or ``'read'`` or ``'write'`` (default: ``%r``)
-            no_webserver (bool): URL/code prompt instead of webbrowser auth
+            no_webserver (bool): use URL/code prompt instead of webbrowser auth
 
         Returns:
             Sheets: new Sheets instance with OAauth 2.0 credentials
+
+        References:
+            - https://googleapis.github.io/google-api-python-client/docs/oauth-installed.html
+            - https://googleapis.github.io/google-api-python-client/docs/client-secrets.html
         """
         creds = oauth2.get_credentials(scopes, secrets, storage,
                                        no_webserver=no_webserver)
         return cls(creds)
 
     @classmethod
-    def from_developer_key(cls, developer_key):
+    def from_developer_key(cls, developer_key: str) -> Self:
         """Return a spreadsheet collection using an API key.
 
         Args:
@@ -47,10 +54,14 @@ class Sheets:
 
         Returns:
             Sheets: new Sheets instance using the specified key
+
+        References:
+            - https://googleapis.github.io/google-api-python-client/docs/api-keys.html
         """
         return cls(credentials=None, developer_key=developer_key)
 
-    def __init__(self, credentials=None, developer_key=None) -> None:
+    def __init__(self, credentials=None,
+                 developer_key: str | None = None) -> None:
         """To access private data, you must provide OAuth2 credentials with
         access to the resource.
 
@@ -94,7 +105,7 @@ class Sheets:
         """
         return sum(1 for _ in backend.iterfiles(service=self._drive))
 
-    def __iter__(self):
+    def __iter__(self) -> Iterator[models.SpreadSheet]:
         """Fetch and yield all available spreadsheets.
 
         Yields:
@@ -103,8 +114,8 @@ class Sheets:
         for id, _ in backend.iterfiles(service=self._drive):
             yield self[id]
 
-    def __contains__(self, id) -> bool:
-        """Return if there is a spreadsheet with the given id.
+    def __contains__(self, id: str) -> bool:
+        """Return whether there is a spreadsheet with the given id.
 
         Args:
             id (str): unique alphanumeric id of the spreadsheet
@@ -118,7 +129,7 @@ class Sheets:
             return False
         return True
 
-    def __getitem__(self, id):
+    def __getitem__(self, id: str) -> models.SpreadSheet:
         """Fetch and return the spreadsheet with the given id.
 
         Args:
@@ -137,7 +148,7 @@ class Sheets:
         result._api = self
         return result
 
-    def get(self, id_or_url, default=None):
+    def get(self, id_or_url: str, default=None):
         """Fetch and return the spreadsheet with the given id or url.
 
         Args:
@@ -158,7 +169,7 @@ class Sheets:
         except KeyError:
             return default
 
-    def find(self, title):
+    def find(self, title: str) -> models.SpreadSheet:
         """Fetch and return the first spreadsheet with the given title.
 
         Args:
@@ -176,8 +187,8 @@ class Sheets:
         except StopIteration:
             raise KeyError(title) from None
 
-    def findall(self, title=None):
-        """Fetch and return a list of spreadsheets with the given title.
+    def findall(self, title: str | None = None) -> list[models.SpreadSheet]:
+        """Fetch and return the list of spreadsheets with the given title.
 
         Args:
             title(str): title/name of the spreadsheets to return, or ``None`` for all
@@ -199,15 +210,15 @@ class Sheets:
         return backend.iterfiles(service=self._drive)
 
     def ids(self) -> list[str]:
-        """Return a list of all available spreadsheet ids.
+        """Return the list of all available spreadsheet alphanumeric ids.
 
         Returns:
             list: list of unique alphanumeric id strings
         """
         return [id for id, _ in self.iterfiles()]
 
-    def titles(self, unique=False) -> list[str]:
-        """Return a list of all available spreadsheet titles.
+    def titles(self, unique: bool = False) -> list[str]:
+        """Return the list of all available spreadsheet titles.
 
         Args:
             unique (bool): drop duplicates
