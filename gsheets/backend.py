@@ -1,6 +1,6 @@
 """Thin wrappers around google-api-client-python talking to sheets/drive API."""
 
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 import re
 from typing import Literal
 
@@ -8,9 +8,10 @@ import apiclient
 
 __all__ = ['build_service',
            'iterfiles',
+           'spreadsheet_values',
            'spreadsheet',
-           'values',
-           'quote']
+           'quote',
+           'values']
 
 SERVICES = {'sheets': {'serviceName': 'sheets', 'version': 'v4'},
             'drive': {'serviceName': 'drive', 'version': 'v3'}}
@@ -76,8 +77,49 @@ def iterfiles(*,
             return
 
 
-def spreadsheet(spreadsheet_id: str, /, *, service):
-    """Fetch and return spreadsheet metadata with Google sheets API."""
+def spreadsheet_values(spreadsheet_id: str, /, *,
+                       service: apiclient.discovery.Resource):
+    """Return spreadsheet metadata and sheet cell values from Gooogle Sheets API.
+
+    Args:
+       spreadsheet_id: unique stable alphanumeric identifier of the spreadsheet
+       service: Google Sheets v4 API service endpoint
+
+    Returns:
+        pair of
+        https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets#Spreadsheet
+        and
+        https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values#ValueRange
+        list
+
+    References:
+        - https://developers.google.com/workspace/sheets/api/guides/concepts#spreadsheet-id
+        - https://developers.google.com/workspace/sheets/api/reference/rest#service-endpoint
+    """
+    response = spreadsheet(spreadsheet_id, service=service)
+    spreadsheet_id = response['spreadsheetId']
+    sheet_titles = (s['properties']['title'] for s in response['sheets'])
+    ranges = list(map(quote, sheet_titles))
+    value_ranges = values(spreadsheet_id, ranges, service=service)
+    return response, value_ranges
+
+
+def spreadsheet(spreadsheet_id: str, /, *,
+                service: apiclient.discovery.Resource):
+    """Return spreadsheet metadata fetched from Google Sheets API service.
+
+    Args:
+       spreadsheet_id: unique stable alphanumeric identifier of the spreadsheet
+       service: Google Sheets v4 API service endpoint
+
+    Returns:
+        https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets#Spreadsheet
+
+    References:
+        - https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/get
+        - https://developers.google.com/workspace/sheets/api/guides/concepts#spreadsheet-id
+        - https://developers.google.com/workspace/sheets/api/reference/rest#service-endpoint
+    """
     request = service.spreadsheets().get(spreadsheetId=spreadsheet_id)
     try:
         response = request.execute()
@@ -88,20 +130,8 @@ def spreadsheet(spreadsheet_id: str, /, *, service):
     return response
 
 
-def values(spreadsheet_id: str, /, ranges, *, service):
-    """Fetch and return spreadsheet cell values with Google sheets API."""
-    params = {'spreadsheetId': spreadsheet_id,
-              'ranges': ranges,
-              'majorDimension': 'ROWS',
-              'valueRenderOption': 'UNFORMATTED_VALUE',
-              'dateTimeRenderOption': 'FORMATTED_STRING'}
-    request = service.spreadsheets().values().batchGet(**params)
-    response = request.execute()
-    return response['valueRanges']
-
-
-def quote(worksheet_name: str, /) -> str:
-    """Return ``worksheet_name`` adding single-quotes only if *needed*.
+def quote(worksheet_title: str, /) -> str:
+    """Return ``worksheet_title`` adding single-quotes only if *needed*.
 
     >>> quote('spam')
     'spam'
@@ -115,6 +145,35 @@ def quote(worksheet_name: str, /) -> str:
     References:
         - https://developers.google.com/workspace/sheets/api/guides/concepts#a1-notation
     """
-    if ALPHANUMERIC_A1.fullmatch(worksheet_name) is not None:
-        return f"'{worksheet_name}'"
-    return worksheet_name
+    if ALPHANUMERIC_A1.fullmatch(worksheet_title) is not None:
+        return f"'{worksheet_title}'"
+    return worksheet_title
+
+
+def values(spreadsheet_id: str, /, ranges: Sequence[str], *,
+           service: apiclient.discovery.Resource):
+    """Return sheet cell values fetched from Google Sheets API service.
+
+    Args:
+       spreadsheet_id: unique stable alphanumeric identifier of the spreadsheet
+       ranges: A1 or R1C1 notation of the range(s) of the cells values to fetch
+       service: Google Sheets v4 API service endpoint
+
+    Returns:
+        https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values#ValueRange
+        list
+
+    References:
+        - https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/batchGet
+        - https://developers.google.com/workspace/sheets/api/guides/concepts#spreadsheet-id
+        - https://developers.google.com/workspace/sheets/api/guides/concepts#cell
+        - https://developers.google.com/workspace/sheets/api/reference/rest#service-endpoint
+    """  # noqa: E501
+    params = {'spreadsheetId': spreadsheet_id,
+              'ranges': ranges,
+              'majorDimension': 'ROWS',
+              'valueRenderOption': 'UNFORMATTED_VALUE',
+              'dateTimeRenderOption': 'FORMATTED_STRING'}
+    request = service.spreadsheets().values().batchGet(**params)
+    response = request.execute()
+    return response['valueRanges']

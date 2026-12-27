@@ -124,11 +124,7 @@ class Sheets:
         """
         if id == slice(None, None):
             return list(self)
-        spreadsheet = backend.spreadsheet(id, service=self._sheets)
-        worksheet_ranges = [backend.quote(s['properties']['title'])
-                            for s in spreadsheet['sheets']]
-        values = backend.values(spreadsheet['spreadsheetId'], worksheet_ranges,
-                                service=self._sheets)
+        (spreadsheet, values) = backend.spreadsheet_values(id, service=self._sheets)
         return models.SpreadSheet._from_responses(spreadsheet, values)
 
     def get(self, id_or_url: str, default=None):
