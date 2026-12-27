@@ -23,7 +23,7 @@ copyright = '2016-2026, Sebastian Bank'
 author = 'Sebastian Bank'
 
 # The full version, including alpha/beta/rc tags
-release = '0.6.2'
+release = '0.6.3.dev0'
 
 
 # -- General configuration ---------------------------------------------------
