@@ -2,10 +2,17 @@ Changelog
 =========
 
 
-Version 0.6.2 (in development)
-------------------------------
+Version 0.6.2
+-------------
 
-Switch to pyproject.toml.
+Stop chaining raised exceptions (notably ``KeyError`` in ``Sheets.find()``
+and other retrieval methods) with upstream error.
+
+Update upstream API documentation links.
+
+Switch project to ``pyproject.toml`` and build to ``python -m build``)
+(https://build.pypa.io). This changes the source distribution format from
+``.zip`` to PEP 625 compliant ``.tar.gz`` (https://peps.python.org/pep-0625/).
 
 Drop Python 3.7, 3.8, 3.9, and 3.10 support and tag Python 3.11, 3.12, 3.13, 3.14, and 3.15 support.
 
